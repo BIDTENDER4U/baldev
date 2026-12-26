@@ -1,0 +1,8 @@
+{
+  "name": "Remix Bid Tender 4 U - Government Tender \u0026 GeM Consultancy",
+  "description": "All India government tender consultancy for GeM OEM Authorization codes, 100% MSME EMD Exemption under GFR 170, DPIIT Startup waivers, ISO Certification & Class-3 DSC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

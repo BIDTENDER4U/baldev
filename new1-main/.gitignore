@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Local inquiry data and uploaded customer documents must never be packaged or committed
+data/inquiries.json
+data/uploads/
