@@ -7,8 +7,9 @@ import { ai, queryTenderGrounding, queryMapsGrounding } from './server/gemini';
 import { ROUTES_SEO, RouteMetadata, CANONICAL_BASE, buildBlogRouteWithFaqSchema, injectFaqSchemaIntoHtml } from './src/lib/seoData';
 import { BLOG_ARTICLES } from './src/lib/blogArticlesData';
 import { STATES_DATA, CITIES_DATA } from './src/lib/locationData';
+import { TENDER_KEYWORDS_DATA } from './src/lib/tenderKeywordsData';
+import { getAllSeoLandingPages } from './src/lib/seoLandingPages';
 import {
-  generateSitemapXml,
   generateBlogSitemapXml,
   generateLocationsSitemapXml,
   generateServicesSitemapXml,
@@ -16,10 +17,15 @@ import {
   generateSitemapIndexXml,
   generateSitemapDirectoryHtml,
   getSitemapHeaders,
+  crawlAllAppRoutes,
+  formatUrlsetXml,
+  getDefaultLastmod,
+  type SitemapUrlEntry,
 } from './lib/sitemap';
 
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxY_SoCpfIXTd_G6lK4MyJlyB8bTjYeqEO0cseLOnun0Z-voT-NhthJbjb5WbfrLZaH/exec';
+const SEO_LANDING_PAGES = getAllSeoLandingPages();
 
 // Build unified registry of all public SEO routes including blog articles and locations
 const ALL_SEO_ROUTES: Record<string, RouteMetadata> = { ...ROUTES_SEO };
@@ -92,6 +98,108 @@ for (const c of CITIES_DATA) {
     ],
     pageType: 'service',
   };
+}
+
+for (const page of SEO_LANDING_PAGES) {
+  ALL_SEO_ROUTES[page.path] = page;
+}
+
+const EXPANDED_SERVICE_SLUGS = [
+  'gem-code', 'gem-oem-code', 'gem-seller-registration', 'gem-service-provider', 'gem-product-catalogue',
+  'iso-9001', 'iso-14001', 'iso-45001', 'iso-27001', 'iso-22000', 'iso-13485', 'iso-50001', 'iso-37001',
+  'iso-22301', 'iso-21001', 'iso-20000-1', 'iso-42001',
+];
+
+for (const slug of EXPANDED_SERVICE_SLUGS) {
+  const routePath = `/services/${slug}`;
+  const readable = slug.replace(/^iso-/, 'ISO ').replace(/^gem-/, 'GeM ').replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+  ALL_SEO_ROUTES[routePath] = {
+    path: routePath,
+    title: `${readable} Consultancy & Support | BidTender4U`,
+    description: `BidTender4U provides guidance and documentation coordination for ${readable}. Service scope and requirements are confirmed against the applicable portal or standard.`,
+    keywords: `${readable.toLowerCase()}, ${readable.toLowerCase()} consultancy, India`,
+    canonical: `${CANONICAL_BASE}${routePath}`,
+    breadcrumbTitle: readable,
+    h1: `${readable} Consultancy & Support`,
+    lead: 'Practical consultancy and process guidance for businesses across India.',
+    keyPoints: ['Requirement and applicability review', 'Document preparation guidance', 'Portal or implementation process support', 'Final requirements depend on the relevant authority, portal and applicable standard.'],
+    relatedLinks: [
+      { label: 'All Services', path: '/services', desc: 'Browse BidTender4U consultancy services.' },
+      { label: 'Contact Us', path: '/contact-us', desc: 'Discuss your requirement.' },
+    ],
+    pageType: 'service',
+  };
+}
+
+for (const keyword of TENDER_KEYWORDS_DATA) {
+  const routePath = `/tenders-by-keywords/${keyword.id}`;
+  ALL_SEO_ROUTES[routePath] = {
+    path: routePath,
+    title: `${keyword.name} Tender Consultancy & Bid Support | BidTender4U`,
+    description: keyword.description,
+    keywords: keyword.keywords.join(', '),
+    canonical: `${CANONICAL_BASE}${routePath}`,
+    breadcrumbTitle: keyword.name,
+    h1: `${keyword.name} – Tender Consultancy & Bid Support`,
+    lead: keyword.description,
+    keyPoints: ['Tender document and scope review', 'Eligibility and supporting document checklist guidance', 'Technical bid preparation and online submission assistance', 'Final requirements depend on the specific tender and issuing authority.'],
+    relatedLinks: [
+      { label: 'Tender Bidding Consultancy', path: '/services/tender-bidding-consultancy', desc: 'Tender preparation and submission support.' },
+      { label: 'Contact Us', path: '/contact-us', desc: 'Discuss your tender requirement.' },
+    ],
+    pageType: 'service',
+  };
+}
+
+for (const keyword of TENDER_KEYWORDS_DATA) {
+  const routePath = `/tenders-by-keywords/${keyword.id}`;
+  ALL_SEO_ROUTES[routePath] = {
+    path: routePath,
+    title: `${keyword.name} Tender Consultancy & Bid Support | BidTender4U`,
+    description: keyword.description,
+    keywords: keyword.keywords.join(', '),
+    canonical: `${CANONICAL_BASE}${routePath}`,
+    breadcrumbTitle: keyword.name,
+    h1: `${keyword.name} – Tender Consultancy & Bid Support`,
+    lead: keyword.description,
+    keyPoints: [
+      'Tender document and scope review',
+      'Eligibility and supporting document checklist guidance',
+      'Technical bid preparation and online submission assistance',
+      'Final requirements depend on the specific tender and issuing authority.',
+    ],
+    relatedLinks: [
+      { label: 'Tender Bidding Consultancy', path: '/services/tender-bidding-consultancy', desc: 'Tender preparation and submission support.' },
+      { label: 'Contact Us', path: '/contact-us', desc: 'Discuss your tender requirement.' },
+    ],
+    pageType: 'service',
+  };
+}
+
+function generateExpandedSitemapXml(): string {
+  const entries = crawlAllAppRoutes({
+    baseUrl: CANONICAL_BASE,
+    includeLocations: true,
+    includeKeywords: true,
+    includeServices: true,
+  });
+  const seenUrls = new Set(entries.map((entry) => entry.loc));
+
+  for (const page of SEO_LANDING_PAGES) {
+    if (seenUrls.has(page.canonical)) {
+      throw new Error(`[Sitemap] Duplicate canonical URL: ${page.canonical}`);
+    }
+    seenUrls.add(page.canonical);
+    const entry: SitemapUrlEntry = {
+      loc: page.canonical,
+      lastmod: getDefaultLastmod(),
+      changefreq: 'monthly',
+      priority: page.kind === 'city-service' ? 0.75 : 0.70,
+    };
+    entries.push(entry);
+  }
+
+  return formatUrlsetXml(entries);
 }
 
 function generate404Html(reqPath: string): string {
@@ -337,8 +445,8 @@ async function bootstrap() {
   const app = express();
 
   // Middleware for JSON & URL-encoded bodies (allowing large file base64 data)
-  app.use(express.json({ limit: '30mb' }));
-  app.use(express.urlencoded({ extended: true, limit: '30mb' }));
+  app.use(express.json({ limit: '36mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '36mb' }));
 
   // API Route: Health Check
   app.get('/api/health', (req: Request, res: Response) => {
@@ -745,7 +853,7 @@ Strictly output raw valid JSON only without markdown or backticks.`;
 
   // Explicit route: Dynamic XML Sitemaps with X-Robots-Tag: noindex, follow
   app.get('/sitemap.xml', (_req: Request, res: Response) => {
-    const xml = generateSitemapXml();
+    const xml = generateExpandedSitemapXml();
     res.set(getSitemapHeaders());
     return res.send(xml);
   });
@@ -799,7 +907,7 @@ Strictly output raw valid JSON only without markdown or backticks.`;
   } else {
     const distPath = path.resolve(process.cwd(), 'dist');
     if (fs.existsSync(distPath)) {
-      app.use(express.static(distPath, { index: false }));
+      app.use(express.static(distPath, { index: false, redirect: false }));
     }
   }
 

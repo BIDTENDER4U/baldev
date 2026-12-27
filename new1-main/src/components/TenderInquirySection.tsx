@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { FormType, TenderInquiryFormData } from '../types';
 import { BUSINESS_INFO, PAYMENT_INFO, getWhatsAppUrl } from '../lib/constants';
-import { submitTenderInquiry, generateWhatsAppInquiryMessage } from '../lib/api';
+import { MAX_TENDER_DOCUMENT_SIZE_BYTES, submitTenderInquiry, generateWhatsAppInquiryMessage } from '../lib/api';
 import { useToast } from '../context/ToastContext';
 
 interface TenderInquirySectionProps {
@@ -102,7 +102,7 @@ export const TenderInquirySection: React.FC<TenderInquirySectionProps> = ({
   const validateAndProcessFile = (candidateFile: File): boolean => {
     setFileError(null);
 
-    if (candidateFile.size > 25 * 1024 * 1024) {
+    if (candidateFile.size > MAX_TENDER_DOCUMENT_SIZE_BYTES) {
       setFileError('File size exceeds 25MB limit. For large tender drawing archives or high-res NIT scans, please attach directly via our WhatsApp desk.');
       return false;
     }
@@ -223,7 +223,7 @@ export const TenderInquirySection: React.FC<TenderInquirySectionProps> = ({
         setStatusMessage(res.message);
         showToast({
           title: 'Tender Inquiry Received',
-          description: `Thank you, ${name}. Your inquiry for ${service} has been logged. Our senior tender officer will contact you subject to document volume and deadline.`,
+          description: `Thank you, ${name}. Your inquiry for ${service} has been submitted. Our senior tender officer will contact you subject to document volume and deadline.`,
           type: 'success',
           inquiryId: res.inquiryId,
           duration: 6500,
@@ -340,7 +340,7 @@ export const TenderInquirySection: React.FC<TenderInquirySectionProps> = ({
                   </div>
                 )}
                 <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed font-medium">
-                  Thank you, <strong>{name || 'valued partner'}</strong>. Your inquiry is recorded in our active procurement database. Our Ahmedabad consultancy desk will contact you shortly.
+                  Thank you, <strong>{name || 'valued partner'}</strong>. Your inquiry has been submitted. Our Ahmedabad consultancy desk will contact you subject to document volume and deadline.
                 </p>
 
                 <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">

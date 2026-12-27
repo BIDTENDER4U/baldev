@@ -23,6 +23,7 @@ export interface RouteMetadata {
   pageType?: 'website' | 'article' | 'service';
   faqItems?: FAQSchemaItem[];
   faqSchemaJson?: string;
+  breadcrumbItems?: Array<{ name: string; path: string }>;
 }
 
 export const CANONICAL_BASE = 'https://www.bidtender4u.com';

@@ -31,6 +31,7 @@ import {
   Download
 } from 'lucide-react';
 import { BUSINESS_INFO, getWhatsAppUrl } from '../lib/constants';
+import { MAX_TENDER_DOCUMENT_SIZE_BYTES, submitTenderInquiry } from '../lib/api';
 
 interface FreeTenderSummaryModalProps {
   isOpen: boolean;
@@ -207,7 +208,6 @@ export const FreeTenderSummaryModal: React.FC<FreeTenderSummaryModalProps> = ({
 
   // File upload states
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [fileBase64, setFileBase64] = useState<string>('');
   const [fileSizeFormatted, setFileSizeFormatted] = useState<string>('');
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -245,9 +245,7 @@ export const FreeTenderSummaryModal: React.FC<FreeTenderSummaryModalProps> = ({
 
   // Handle file selection from input or drag-drop
   const handleProcessFile = (file: File) => {
-    // 25 MB limit
-    const MAX_SIZE_BYTES = 25 * 1024 * 1024;
-    if (file.size > MAX_SIZE_BYTES) {
+    if (file.size > MAX_TENDER_DOCUMENT_SIZE_BYTES) {
       setErrorMessage('File size exceeds 25 MB. Please select a smaller document or compress it.');
       return;
     }
@@ -255,18 +253,6 @@ export const FreeTenderSummaryModal: React.FC<FreeTenderSummaryModalProps> = ({
     setErrorMessage(null);
     setUploadedFile(file);
     setFileSizeFormatted(formatBytes(file.size));
-
-    // Convert to Base64 data URL for upload
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setFileBase64(reader.result);
-      }
-    };
-    reader.onerror = () => {
-      console.warn('FileReader error; proceeding with file metadata only');
-    };
-    reader.readAsDataURL(file);
   };
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -295,7 +281,6 @@ export const FreeTenderSummaryModal: React.FC<FreeTenderSummaryModalProps> = ({
 
   const handleRemoveFile = () => {
     setUploadedFile(null);
-    setFileBase64('');
     setFileSizeFormatted('');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -340,34 +325,21 @@ export const FreeTenderSummaryModal: React.FC<FreeTenderSummaryModalProps> = ({
     setIsSubmitting(true);
 
     try {
-      // Guarantee file Base64 is fully read before sending to prevent empty file payload
-      let base64ToSend = fileBase64;
-      if (uploadedFile && (!base64ToSend || base64ToSend.length === 0)) {
-        try {
-          base64ToSend = await new Promise<string>((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () => {
-              if (typeof reader.result === 'string') resolve(reader.result);
-              else resolve('');
-            };
-            reader.onerror = () => resolve('');
-            reader.readAsDataURL(uploadedFile);
-          });
-        } catch (e) {
-          console.warn('File read error:', e);
-        }
-      }
-
-      const payload = {
+      const portal = tenderRef.toLowerCase().includes('gem') ? 'GeM Portal' : 'CPPP / State eProc';
+      const result = await submitTenderInquiry({
         form_type: 'free_tender_summary',
         name: trimmedName,
         company: company.trim() || `${trimmedName} (Direct Bidder)`,
         phone: cleanPhone,
         email: trimmedEmail,
-        portal: tenderRef.toLowerCase().includes('gem') ? 'GeM Portal' : 'CPPP / State eProc',
-        reference_number: tenderRef.trim() || (uploadedFile ? uploadedFile.name : 'NIT Tender Document'),
+        city: '',
+        businessType: 'MSME / Bidder',
+        tenderType: 'Government Tender',
+        portal,
+        referenceNumber: tenderRef.trim() || (uploadedFile ? uploadedFile.name : 'NIT Tender Document'),
         service: 'Free Manual Tender Summary on WhatsApp',
         category: 'Tender Document Scrutiny',
+        closingDate: '',
         message: `[Free Manual Tender Summary Request]
 Client: ${trimmedName}
 WhatsApp: +91 ${cleanPhone}
@@ -375,25 +347,9 @@ Email: ${trimmedEmail}
 Uploaded File: ${uploadedFile ? `${uploadedFile.name} (${fileSizeFormatted || formatBytes(uploadedFile.size)})` : 'None (Reference provided)'}
 Tender Reference / Bid No: ${tenderRef.trim() || 'N/A'}
 Client Remarks / Specific Queries: ${specificQuery.trim() || 'Please prepare manual summary and WhatsApp shortly.'}`,
-        file_name: uploadedFile ? uploadedFile.name : '',
-        file_data: base64ToSend || '',
-        file_size: fileSizeFormatted || (uploadedFile ? formatBytes(uploadedFile.size) : ''),
-      };
-
-      const res = await fetch('/api/inquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        file: uploadedFile,
       });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.error || `Server responded with status ${res.status}`);
-      }
-
-      const resultData = await res.json().catch(() => ({}));
-      const inquiryId = resultData.inquiryId || resultData.record?.id || '';
-      const docUrl = resultData.record?.file_url || '';
+      if (!result.success) throw new Error(result.message);
 
       // Save submission data to state for confirmation view
       setSubmittedData({
@@ -403,8 +359,8 @@ Client Remarks / Specific Queries: ${specificQuery.trim() || 'Please prepare man
         fileName: uploadedFile ? uploadedFile.name : (tenderRef.trim() || 'Tender Document'),
         tenderRef: tenderRef.trim(),
         fileSize: fileSizeFormatted || (uploadedFile ? formatBytes(uploadedFile.size) : undefined),
-        fileUrl: docUrl,
-        inquiryId,
+        fileUrl: result.fileUrl,
+        inquiryId: result.inquiryId,
       });
 
       // Save backup in local storage
@@ -436,7 +392,6 @@ Client Remarks / Specific Queries: ${specificQuery.trim() || 'Please prepare man
     setIsSubmitted(false);
     setSubmittedData(null);
     setUploadedFile(null);
-    setFileBase64('');
     setFileSizeFormatted('');
     setName('');
     setPhone('');
@@ -546,13 +501,13 @@ Client Remarks / Specific Queries: ${specificQuery.trim() || 'Please prepare man
 
               <div className="space-y-2">
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                  Document Uploaded Successfully
+                  Summary Request Submitted
                 </span>
                 <h3 className="font-display text-2xl sm:text-3xl font-black text-slate-900">
-                  Tender Document Received!
+                  Tender Summary Request Submitted!
                 </h3>
                 <p className="text-sm text-slate-600 max-w-lg mx-auto leading-relaxed">
-                  Thank you, <strong className="text-slate-900">{submittedData.name}</strong>! Our senior tender specialist in Ahmedabad is now manually reviewing your tender clauses, eligibility, and EMD waiver applicability.
+                  Thank you, <strong className="text-slate-900">{submittedData.name}</strong>! Our team will review the information provided and contact you about the requested tender summary.
                 </p>
               </div>
 
@@ -575,7 +530,7 @@ Client Remarks / Specific Queries: ${specificQuery.trim() || 'Please prepare man
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 border-t border-emerald-200 text-xs">
                   <div className="p-2.5 bg-white rounded-xl border border-emerald-100 flex flex-col justify-between">
                     <div>
-                      <span className="text-slate-500 font-semibold block text-[11px]">Submitted Document:</span>
+                      <span className="text-slate-500 font-semibold block text-[11px]">{uploadedFile ? 'Submitted Document:' : 'Tender Reference:'}</span>
                       <span className="font-bold text-slate-900 truncate block mt-0.5" title={submittedData.fileName}>
                         📄 {submittedData.fileName} {submittedData.fileSize ? `(${submittedData.fileSize})` : ''}
                       </span>
@@ -594,10 +549,10 @@ Client Remarks / Specific Queries: ${specificQuery.trim() || 'Please prepare man
                   </div>
                   <div className="p-2.5 bg-white rounded-xl border border-emerald-100 flex flex-col justify-between">
                     <div>
-                      <span className="text-slate-500 font-semibold block text-[11px]">Estimated Turnaround:</span>
+                      <span className="text-slate-500 font-semibold block text-[11px]">Next Step:</span>
                       <span className="font-bold text-emerald-700 flex items-center gap-1 mt-0.5">
                         <Clock className="w-3.5 h-3.5" />
-                        <span>Shortly (Within 30–60 Minutes)</span>
+                        <span>Our team will confirm</span>
                       </span>
                     </div>
                     {submittedData.inquiryId && (

@@ -17,7 +17,7 @@ import {
   QrCode
 } from 'lucide-react';
 import { FormType, TenderInquiryFormData } from '../types';
-import { submitTenderInquiry, generateWhatsAppInquiryMessage } from '../lib/api';
+import { MAX_TENDER_DOCUMENT_SIZE_BYTES, submitTenderInquiry, generateWhatsAppInquiryMessage } from '../lib/api';
 import { getWhatsAppUrl, PAYMENT_INFO } from '../lib/constants';
 import { useToast } from '../context/ToastContext';
 
@@ -107,7 +107,7 @@ export const TenderInquiryModal: React.FC<TenderInquiryModalProps> = ({
     setFileError(null);
 
     // 25MB max size validation
-    if (candidateFile.size > 25 * 1024 * 1024) {
+    if (candidateFile.size > MAX_TENDER_DOCUMENT_SIZE_BYTES) {
       setFileError('File size exceeds 25MB. For large tender drawings, bulk BOQs, or scanned NITs, please attach via our WhatsApp desk.');
       return false;
     }
@@ -209,7 +209,7 @@ export const TenderInquiryModal: React.FC<TenderInquiryModalProps> = ({
         setStatusMessage('Your inquiry has been stored securely in our database.');
         showToast({
           title: 'Tender Inquiry Received',
-          description: `Thank you, ${name}. Your inquiry for ${service} has been logged. Our senior tender officer will contact you subject to document volume and deadline.`,
+          description: `Thank you, ${name}. Your inquiry for ${service} has been submitted. Our senior tender officer will contact you subject to document volume and deadline.`,
           type: 'success',
           inquiryId: res.inquiryId,
           duration: 6500,
@@ -330,7 +330,7 @@ export const TenderInquiryModal: React.FC<TenderInquiryModalProps> = ({
                 </div>
               )}
               <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed font-medium">
-                Thank you, <strong>{name}</strong>. Your inquiry is stored in our active database. Our senior tender officer will review your scope and contact you shortly.
+                Thank you, <strong>{name}</strong>. Your inquiry has been submitted. Our senior tender officer will review your scope and contact you subject to document volume and deadline.
               </p>
 
               {/* Instant Retainer / Payment Note */}

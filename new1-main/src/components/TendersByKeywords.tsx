@@ -107,7 +107,7 @@ export const TendersByKeywords: React.FC<TendersByKeywordsProps> = ({
           </div>
 
           <h1 className="font-display text-2xl sm:text-4xl lg:text-5xl font-black text-[#1D3557] tracking-tight leading-tight">
-            Tenders by Keywords & Sectors
+            {inspectingKeyword ? `${inspectingKeyword.name} – Tender Consultancy & Bid Support` : 'Tenders by Keywords & Sectors'}
           </h1>
           
           <p className="mt-3 text-sm sm:text-base text-slate-600 max-w-3xl font-medium leading-relaxed">
@@ -119,11 +119,11 @@ export const TendersByKeywords: React.FC<TendersByKeywordsProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 pt-6 border-t border-slate-200">
             <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>100% Technical Bid Acceptance</span>
+              <span>Technical Bid Compliance Review</span>
             </div>
             <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
               <FileCheck className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>GFR 170 MSME EMD Waivers</span>
+              <span>GFR 170 EMD-exemption guidance</span>
             </div>
             <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
               <Award className="w-4 h-4 text-blue-600 shrink-0" />
@@ -131,7 +131,7 @@ export const TendersByKeywords: React.FC<TendersByKeywordsProps> = ({
             </div>
             <div className="flex items-center gap-2 text-xs font-bold text-slate-800">
               <Sparkles className="w-4 h-4 text-purple-600 shrink-0" />
-              <span>Fast 4-Hour Document Audit</span>
+              <span>Tender Document Review Support</span>
             </div>
           </div>
         </div>

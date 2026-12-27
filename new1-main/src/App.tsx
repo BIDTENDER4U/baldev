@@ -29,10 +29,12 @@ import { LiveTenderRadarModal } from './components/LiveTenderRadarModal';
 import { GoogleMapsLocatorModal } from './components/GoogleMapsLocatorModal';
 import { PaymentDetailsModal } from './components/PaymentDetailsModal';
 import { SeoHead } from './components/SeoHead';
+import { SeoLandingPage } from './components/SeoLandingPage';
 import { usePageSeo, applySeoToDocument, resolvePageMetadata } from './lib/seoManager';
 import { ArrowLeft, ArrowRight, ShieldCheck, Phone, MessageCircle, FileText, CheckCircle2 } from 'lucide-react';
 import { BUSINESS_INFO, getWhatsAppUrl } from './lib/constants';
 import { ROUTES_SEO } from './lib/seoData';
+import { getSeoLandingPage } from './lib/seoLandingPages';
 import { useTheme } from './context/ThemeContext';
 
 export type PageId = 
@@ -62,12 +64,14 @@ export type PageId =
   | 'gem-tender-consultancy'
   | 'msme-startup-tenders'
   | 'iso-dsc-certifications'
-  | 'tenders-by-keywords';
+  | 'tenders-by-keywords'
+  | 'seo-landing';
 
 function getInitialRouteState(): {
   page: PageId;
   blogSlug?: string;
   keywordSlug?: string;
+  seoLandingPath?: string;
   locationId: string;
   isFreeSummary: boolean;
   isPayment: boolean;
@@ -77,6 +81,23 @@ function getInitialRouteState(): {
   }
   const pathname = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
   const hash = window.location.hash.replace('#', '').toLowerCase();
+
+  const normalizedSeoPath = `/${pathname}`;
+  if (
+    normalizedSeoPath === '/keywords' ||
+    normalizedSeoPath.startsWith('/keywords/') ||
+    /^\/locations\/[^/]+\/[^/]+\/[^/]+$/.test(normalizedSeoPath)
+  ) {
+    return {
+      page: 'seo-landing',
+      blogSlug: undefined,
+      keywordSlug: undefined,
+      seoLandingPath: normalizedSeoPath,
+      locationId: 'all-india',
+      isFreeSummary: false,
+      isPayment: false,
+    };
+  }
 
   const isFreeSummary =
     pathname === 'free-tender-summary' ||
@@ -161,12 +182,15 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedCity, setSelectedCity] = useState<string>('');
   const [selectedLocationId, setSelectedLocationId] = useState<string>(initialRoute.locationId);
+  const [seoLandingPath, setSeoLandingPath] = useState<string | undefined>(initialRoute.seoLandingPath);
 
   // React Hook: Dynamically synchronize canonical, Open Graph, Twitter cards, and Schema.org JSON-LD
   usePageSeo({
     page:
       currentPage === 'locations' && selectedLocationId && selectedLocationId !== 'all-india'
         ? `locations/${selectedLocationId}`
+        : currentPage === 'seo-landing' && seoLandingPath
+        ? seoLandingPath
         : currentPage === 'blog' && blogArticleSlug
         ? `blog/${blogArticleSlug}`
         : currentPage === 'service-detail'
@@ -186,6 +210,18 @@ export default function App() {
     const parseLocation = () => {
       const pathname = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
       const hash = window.location.hash.replace('#', '').toLowerCase();
+      const normalizedSeoPath = `/${pathname}`;
+      if (
+        normalizedSeoPath === '/keywords' ||
+        normalizedSeoPath.startsWith('/keywords/') ||
+        /^\/locations\/[^/]+\/[^/]+\/[^/]+$/.test(normalizedSeoPath)
+      ) {
+        setSeoLandingPath(normalizedSeoPath);
+        setCurrentPage('seo-landing');
+        updateDocumentHead(normalizedSeoPath);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
 
       if (
         pathname === 'free-tender-summary' ||
@@ -290,7 +326,7 @@ export default function App() {
       const validPages: PageId[] = [
         'home', 'tender-bidding-consultancy', 'gem-registration', 'gem-product-listing',
         'oem-services', 'about-us', 'contact-us', 'locations', 'insights', 'stories',
-        'services', 'gem-documents', 'contact',
+        'services', 'gem-documents', 'contact', 'free-tools',
         'certifications', 'categories', 'portals', 'faqs', 'sitemap', 'blog',
         'free-tender-summary', 'payment-details', 'gem-tender-consultancy',
         'msme-startup-tenders', 'iso-dsc-certifications', 'tenders-by-keywords'
@@ -330,6 +366,21 @@ export default function App() {
   const navigateTo = (page: string, articleSlug?: string) => {
     let targetPath = '/';
     let targetPage: PageId = 'home';
+
+    const cleanSeoPath = `/${page.toLowerCase().replace(/^\/+|\/+$/g, '')}`;
+    if (
+      (cleanSeoPath === '/keywords' ||
+        cleanSeoPath.startsWith('/keywords/') ||
+        /^\/locations\/[^/]+\/[^/]+\/[^/]+$/.test(cleanSeoPath)) &&
+      getSeoLandingPage(cleanSeoPath)
+    ) {
+      setSeoLandingPath(cleanSeoPath);
+      setCurrentPage('seo-landing');
+      window.history.pushState({}, '', cleanSeoPath);
+      updateDocumentHead(cleanSeoPath);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
 
     if (page.toLowerCase().startsWith('/services/') || page.toLowerCase().startsWith('services/')) {
       const slug = page.toLowerCase().replace(/^\/+/, '').replace('services/', '');
@@ -466,6 +517,16 @@ export default function App() {
 
       {/* Main Multi-Page View Container */}
       <main className="flex-1 pb-16 sm:pb-0">
+        {currentPage === 'seo-landing' && seoLandingPath && (() => {
+          const page = getSeoLandingPage(seoLandingPath);
+          return page ? (
+            <SeoLandingPage
+              page={page}
+              onEnquire={(service) => handleOpenInquiryForm(undefined, service)}
+            />
+          ) : null;
+        })()}
+
         {currentPage === 'service-detail' && (
           <ServiceDetail slug={selectedServiceSlug} onBack={() => navigateTo('services')} onEnquire={(service) => handleOpenInquiryForm(undefined, service)} />
         )}

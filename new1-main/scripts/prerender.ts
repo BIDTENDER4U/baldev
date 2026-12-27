@@ -4,16 +4,15 @@ import { ROUTES_SEO, RouteMetadata, buildBlogRouteWithFaqSchema, injectFaqSchema
 import { BLOG_ARTICLES } from '../src/lib/blogArticlesData';
 import { TENDER_KEYWORDS_DATA } from '../src/lib/tenderKeywordsData';
 import { STATES_DATA, CITIES_DATA } from '../src/lib/locationData';
+import { getAllSeoLandingPages } from '../src/lib/seoLandingPages';
 import {
-  generateSitemapXml,
-  generateBlogSitemapXml,
-  generateLocationsSitemapXml,
-  generateServicesSitemapXml,
-  generateKeywordsSitemapXml,
   generateSitemapIndexXml,
   formatUrlsetXml,
   buildAbsoluteUrl,
   getDefaultLastmod,
+  crawlAllAppRoutes,
+  isRouteIndexable,
+  SitemapUrlEntry,
 } from '../lib/sitemap';
 
 const CANONICAL_BASE = 'https://www.bidtender4u.com';
@@ -35,10 +34,8 @@ if (ALL_ROUTES['/blog/fssai-licence-mandate-food-canteen-tenders']) {
 
 // Add state location hubs
 for (const s of STATES_DATA) {
-  // Skip malformed/empty entries so one bad directory record cannot abort the production build.
-  if (!s || !s.id || !s.name) {
-    console.warn('[prerender] Skipping invalid state directory entry:', s);
-    continue;
+  if (!s || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s.id) || !s.name) {
+    throw new Error(`[prerender] Invalid state directory entry; correct src/lib/locationData.ts before building: ${JSON.stringify(s)}`);
   }
   const locPath = `/locations/${s.id}`;
   ALL_ROUTES[locPath] = {
@@ -68,10 +65,8 @@ for (const s of STATES_DATA) {
 
 // Add city location hubs
 for (const c of CITIES_DATA) {
-  // Skip malformed/empty entries while preserving every valid city record.
-  if (!c || !c.id || !c.name) {
-    console.warn('[prerender] Skipping invalid city directory entry:', c);
-    continue;
+  if (!c || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(c.id) || !c.name || !c.state) {
+    throw new Error(`[prerender] Invalid city directory entry; correct src/lib/locationData.ts before building: ${JSON.stringify(c)}`);
   }
   const locPath = `/locations/${c.id}`;
   ALL_ROUTES[locPath] = {
@@ -102,6 +97,16 @@ for (const c of CITIES_DATA) {
   };
 }
 
+const SEO_LANDING_PAGES = getAllSeoLandingPages();
+for (const page of SEO_LANDING_PAGES) {
+  if (ALL_ROUTES[page.path]) {
+    throw new Error(`[prerender] Duplicate route path generated: ${page.path}`);
+  }
+  if (!isRouteIndexable(page.path)) {
+    throw new Error(`[prerender] Non-indexable SEO landing route generated: ${page.path}`);
+  }
+  ALL_ROUTES[page.path] = page;
+}
 
 // Dedicated GeM and ISO service landing pages. These are real app routes handled by ServiceDetail.
 const EXPANDED_SERVICE_SLUGS = [
@@ -145,17 +150,60 @@ for (const keyword of TENDER_KEYWORDS_DATA) {
   };
 }
 
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function renderSeoLandingBody(routeData: RouteMetadata): string {
+  if (!routeData.breadcrumbItems) return '';
+  const breadcrumbs = routeData.breadcrumbItems.map((item, index) => {
+    const name = escapeHtml(item.name);
+    return `<li>${index ? '<span aria-hidden="true"> / </span>' : ''}${index === routeData.breadcrumbItems!.length - 1 ? `<span aria-current="page">${name}</span>` : `<a href="${escapeHtml(item.path)}">${name}</a>`}</li>`;
+  }).join('');
+  const keyPoints = routeData.keyPoints.map((point) => `<li>${escapeHtml(point)}</li>`).join('');
+  const relatedLinks = routeData.relatedLinks.map((link) =>
+    `<li><a href="${escapeHtml(link.path)}"><strong>${escapeHtml(link.label)}</strong><span>${escapeHtml(link.desc)}</span></a></li>`
+  ).join('');
+  const faqs = (routeData.faqItems || []).map((faq) =>
+    `<section><h3>${escapeHtml(faq.question)}</h3><p>${escapeHtml(faq.answer)}</p></section>`
+  ).join('');
+
+  return `<main id="seo-landing-content"><nav aria-label="Breadcrumb"><ol>${breadcrumbs}</ol></nav><header><p>BidTender4U · Consultancy</p><h1>${escapeHtml(routeData.h1)}</h1><p>${escapeHtml(routeData.lead)}</p><a href="/contact-us">Discuss this consultancy requirement</a></header><section><h2>How the consultancy can help</h2><p>Consultancy is based on your organisation’s information and the requirements in the applicable tender, portal, registration process or standard. The relevant authority makes all eligibility, approval and award decisions.</p><ul>${keyPoints}</ul></section>${faqs ? `<section><h2>Frequently asked questions</h2>${faqs}</section>` : ''}<nav aria-label="Related consultancy topics"><h2>Related topics and services</h2><ul>${relatedLinks}</ul></nav></main>`;
+}
+
+function renderSeoStructuredData(routeData: RouteMetadata): string {
+  if (!routeData.breadcrumbItems) return '';
+  const serviceSchema = {
+    '@type': 'Service',
+    name: routeData.h1,
+    description: routeData.description,
+    url: routeData.canonical,
+    provider: { '@type': 'Organization', name: 'BidTender4U', url: CANONICAL_BASE },
+    areaServed: { '@type': 'Country', name: 'India' },
+  };
+  const breadcrumbSchema = {
+    '@type': 'BreadcrumbList',
+    itemListElement: routeData.breadcrumbItems.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: buildAbsoluteUrl(item.path),
+    })),
+  };
+  return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [serviceSchema, breadcrumbSchema] })}</script>`;
+}
+
 function renderHtml(template: string, routeData: RouteMetadata): string {
   let html = template;
 
   // Replace title
-  html = html.replace(/<title>.*?<\/title>/i, `<title>${routeData.title}</title>`);
+  html = html.replace(/<title>.*?<\/title>/i, `<title>${escapeHtml(routeData.title)}</title>`);
 
   // Replace meta description
   if (html.includes('<meta name="description"')) {
     html = html.replace(
       /<meta name="description" content=".*?"\s*\/?>/i,
-      `<meta name="description" content="${routeData.description}" />`
+      `<meta name="description" content="${escapeHtml(routeData.description)}" />`
     );
   }
 
@@ -163,12 +211,12 @@ function renderHtml(template: string, routeData: RouteMetadata): string {
   if (routeData.keywords && html.includes('<meta name="keywords"')) {
     html = html.replace(
       /<meta name="keywords" content=".*?"\s*\/?>/i,
-      `<meta name="keywords" content="${routeData.keywords}" />`
+      `<meta name="keywords" content="${escapeHtml(routeData.keywords)}" />`
     );
   }
 
   // Replace or inject canonical URL
-  const canonicalTag = `<link rel="canonical" href="${routeData.canonical}" />`;
+  const canonicalTag = `<link rel="canonical" href="${escapeHtml(routeData.canonical)}" />`;
   if (html.includes('<!-- CANONICAL_URL_PLACEHOLDER -->')) {
     html = html.replace('<!-- CANONICAL_URL_PLACEHOLDER -->', canonicalTag);
   } else if (html.includes('<link rel="canonical"')) {
@@ -184,7 +232,7 @@ function renderHtml(template: string, routeData: RouteMetadata): string {
   if (html.includes('<meta property="og:title"')) {
     html = html.replace(
       /<meta property="og:title" content=".*?"\s*\/?>/i,
-      `<meta property="og:title" content="${routeData.title}" />`
+      `<meta property="og:title" content="${escapeHtml(routeData.ogTitle || routeData.title)}" />`
     );
   }
 
@@ -192,12 +240,12 @@ function renderHtml(template: string, routeData: RouteMetadata): string {
   if (html.includes('<meta property="og:description"')) {
     html = html.replace(
       /<meta property="og:description" content=".*?"\s*\/?>/i,
-      `<meta property="og:description" content="${routeData.description}" />`
+      `<meta property="og:description" content="${escapeHtml(routeData.ogDescription || routeData.description)}" />`
     );
   }
 
   // Replace or inject og:url
-  const ogUrlTag = `<meta property="og:url" content="${routeData.canonical}" />`;
+  const ogUrlTag = `<meta property="og:url" content="${escapeHtml(routeData.canonical)}" />`;
   if (html.includes('<!-- OG_URL_PLACEHOLDER -->')) {
     html = html.replace('<!-- OG_URL_PLACEHOLDER -->', ogUrlTag);
   } else if (html.includes('<meta property="og:url"')) {
@@ -213,12 +261,12 @@ function renderHtml(template: string, routeData: RouteMetadata): string {
   if (html.includes('<meta name="twitter:title"')) {
     html = html.replace(
       /<meta name="twitter:title" content=".*?"\s*\/?>/i,
-      `<meta name="twitter:title" content="${routeData.title}" />`
+      `<meta name="twitter:title" content="${escapeHtml(routeData.ogTitle || routeData.title)}" />`
     );
   }
 
   // Set or replace twitter:url
-  const twitterUrlTag = `<meta name="twitter:url" content="${routeData.canonical}" />`;
+  const twitterUrlTag =   `<meta name="twitter:url" content="${escapeHtml(routeData.canonical)}" />`;
   if (html.includes('<meta name="twitter:url"')) {
     html = html.replace(
       /<meta name="twitter:url" content=".*?"\s*\/?>/i,
@@ -232,13 +280,22 @@ function renderHtml(template: string, routeData: RouteMetadata): string {
   if (html.includes('<meta name="twitter:description"')) {
     html = html.replace(
       /<meta name="twitter:description" content=".*?"\s*\/?>/i,
-      `<meta name="twitter:description" content="${routeData.description}" />`
+      `<meta name="twitter:description" content="${escapeHtml(routeData.ogDescription || routeData.description)}" />`
     );
   }
 
   // Inject structured FAQPage Schema for articles that have FAQs
   if (routeData.faqSchemaJson) {
     html = injectFaqSchemaIntoHtml(html, routeData.faqSchemaJson);
+  }
+  if (routeData.breadcrumbItems) {
+    html = html.replace('</head>', `${renderSeoStructuredData(routeData)}\n  </head>`);
+    html = html.replace('<div id="root"></div>', `<div id="root">${renderSeoLandingBody(routeData)}</div>`);
+  } else if (routeData.path === '/locations') {
+    html = html.replace(
+      '<div id="root"></div>',
+      `<div id="root"><main class="py-10 text-center"><h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight">${escapeHtml(routeData.h1)}</h1></main></div>`
+    );
   }
 
   return html;
@@ -285,22 +342,61 @@ async function prerender() {
     generatedCount++;
   }
 
-  // Dynamically generate all sitemaps using lib/sitemap.ts and write to public/ and dist/
-  const dynamicSitemaps: Record<string, string> = {
-    'sitemap.xml': generateSitemapXml(),
-    'sitemap-blog.xml': generateBlogSitemapXml(),
-    'sitemap-locations.xml': generateLocationsSitemapXml(),
-    'sitemap-services.xml': generateServicesSitemapXml(),
-    'sitemap-keywords.xml': generateKeywordsSitemapXml(),
-    'sitemap-iso.xml': formatUrlsetXml(EXPANDED_SERVICE_SLUGS.filter(s => s.startsWith('iso-')).map(s => ({loc: buildAbsoluteUrl(`/services/${s}`), lastmod: getDefaultLastmod(), changefreq: 'monthly' as const, priority: 0.82}))),
-    'sitemap-gem-registration.xml': formatUrlsetXml(['gem-seller-registration'].map(s => ({loc: buildAbsoluteUrl(`/services/${s}`), lastmod: getDefaultLastmod(), changefreq: 'monthly' as const, priority: 0.82}))),
-    'sitemap-gem-services.xml': formatUrlsetXml(['gem-service-provider','gem-product-catalogue','gem-code'].map(s => ({loc: buildAbsoluteUrl(`/services/${s}`), lastmod: getDefaultLastmod(), changefreq: 'monthly' as const, priority: 0.82}))),
-    'sitemap-gem-oem-code.xml': formatUrlsetXml(['gem-oem-code'].map(s => ({loc: buildAbsoluteUrl(`/services/${s}`), lastmod: getDefaultLastmod(), changefreq: 'monthly' as const, priority: 0.82}))),
-    'sitemap-tender-consultancy.xml': formatUrlsetXml(['/services/tender-bidding-consultancy','/services/gem-tender-consultancy','/services/non-gem-tender-consultancy','/services/tender-document-review','/services/eligibility-compliance','/services/bid-documentation','/services/online-bid-submission','/services/iso-certification'].map(p => ({loc: buildAbsoluteUrl(p), lastmod: getDefaultLastmod(), changefreq: 'monthly' as const, priority: 0.85}))),
-    'sitemap-index.xml': generateSitemapIndexXml(),
-  };
+  const sitemapEntries = crawlAllAppRoutes({
+    baseUrl: CANONICAL_BASE,
+    includeLocations: true,
+    includeKeywords: true,
+    includeServices: true,
+  });
+  const knownSitemapUrls = new Set(sitemapEntries.map((entry) => entry.loc));
+  for (const page of SEO_LANDING_PAGES) {
+    if (knownSitemapUrls.has(page.canonical)) {
+      throw new Error(`[prerender] Duplicate sitemap canonical URL: ${page.canonical}`);
+    }
+    knownSitemapUrls.add(page.canonical);
+    sitemapEntries.push({
+      loc: page.canonical,
+      lastmod: getDefaultLastmod(),
+      changefreq: 'monthly',
+      priority: page.kind === 'city-service' ? 0.75 : 0.70,
+    });
+  }
+  if (knownSitemapUrls.size !== sitemapEntries.length) {
+    throw new Error(`[prerender] Sitemap route sources contain ${sitemapEntries.length - knownSitemapUrls.size} duplicate canonical URL(s).`);
+  }
+  for (const [routePath, routeData] of Object.entries(ALL_ROUTES)) {
+    if (isRouteIndexable(routePath) && routeData.canonical && !knownSitemapUrls.has(routeData.canonical)) {
+      throw new Error(`[prerender] Indexable route is missing from the sitemap: ${routePath} (${routeData.canonical})`);
+    }
+  }
+
+  const maxUrlsPerSitemap = 50000;
+  const sitemapChunks: SitemapUrlEntry[][] = [];
+  for (let index = 0; index < sitemapEntries.length; index += maxUrlsPerSitemap) {
+    sitemapChunks.push(sitemapEntries.slice(index, index + maxUrlsPerSitemap));
+  }
+  if (sitemapChunks.length === 0) sitemapChunks.push([]);
+  const sitemapPaths = sitemapChunks.map((_, index) => index === 0 ? '/sitemap.xml' : `/sitemap-${index + 1}.xml`);
+  const dynamicSitemaps: Record<string, string> = {};
+  sitemapChunks.forEach((entries, index) => {
+    dynamicSitemaps[sitemapPaths[index].slice(1)] = formatUrlsetXml(entries);
+  });
+  dynamicSitemaps['sitemap-index.xml'] = generateSitemapIndexXml(CANONICAL_BASE, getDefaultLastmod(), sitemapPaths);
 
   const publicDir = path.resolve(process.cwd(), 'public');
+  const generatedSitemapFiles = new Set(Object.keys(dynamicSitemaps));
+  for (const directory of [publicDir, distDir]) {
+    for (const filename of fs.readdirSync(directory)) {
+      if (!/^sitemap(?:-[a-z0-9-]+)?\.xml$/i.test(filename) || generatedSitemapFiles.has(filename)) {
+        continue;
+      }
+      const staleFilePath = path.resolve(directory, filename);
+      if (fs.statSync(staleFilePath).isFile()) {
+        fs.unlinkSync(staleFilePath);
+      }
+    }
+  }
+
   for (const [filename, content] of Object.entries(dynamicSitemaps)) {
     fs.writeFileSync(path.resolve(publicDir, filename), content, 'utf-8');
     fs.writeFileSync(path.resolve(distDir, filename), content, 'utf-8');
@@ -312,6 +408,11 @@ async function prerender() {
     fs.copyFileSync(robotsSrc, path.resolve(distDir, 'robots.txt'));
   }
 
+  const cityServiceCount = SEO_LANDING_PAGES.filter((page) => page.kind === 'city-service').length;
+  const nationalKeywordCount = SEO_LANDING_PAGES.filter((page) => page.kind === 'national-keyword').length;
+  const otherSeoCount = SEO_LANDING_PAGES.length - cityServiceCount - nationalKeywordCount;
+  console.log(`[SEO] Existing valid cities: ${CITIES_DATA.length}; city-service URLs: ${cityServiceCount}; national keyword URLs: ${nationalKeywordCount}; directory/support URLs: ${otherSeoCount}.`);
+  console.log(`[Sitemap] Wrote ${sitemapChunks.length} sitemap file(s): ${sitemapPaths.map((sitemapPath, index) => `${sitemapPath} (${sitemapChunks[index].length} URLs)`).join(', ')}; sitemap index: /sitemap-index.xml.`);
   console.log(`[Prerender] Successfully pre-rendered ${generatedCount} static pages into dist/ for static hosting.`);
 }
 
