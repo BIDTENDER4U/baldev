@@ -1,2 +1,43 @@
-<?xml version='1.0' encoding='utf-8'?>
-<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><sitemap><loc>https://www.bidtender4u.com/sitemap-services.xml</loc><lastmod>2026-12-26</lastmod></sitemap><sitemap><loc>https://www.bidtender4u.com/sitemap-blog.xml</loc><lastmod>2026-12-26</lastmod></sitemap><sitemap><loc>https://www.bidtender4u.com/sitemap-locations.xml</loc><lastmod>2026-12-26</lastmod></sitemap><sitemap><loc>https://www.bidtender4u.com/sitemap-keywords.xml</loc><lastmod>2026-12-26</lastmod></sitemap><sitemap><loc>https://www.bidtender4u.com/sitemap.xml</loc><lastmod>2026-12-26</lastmod></sitemap><sitemap><loc>https://www.bidtender4u.com/sitemap-iso.xml</loc><lastmod>2026-12-26</lastmod></sitemap><sitemap><loc>https://www.bidtender4u.com/sitemap-gem-registration.xml</loc><lastmod>2026-12-26</lastmod></sitemap><sitemap><loc>https://www.bidtender4u.com/sitemap-gem-services.xml</loc><lastmod>2026-12-26</lastmod></sitemap><sitemap><loc>https://www.bidtender4u.com/sitemap-gem-oem-code.xml</loc><lastmod>2026-12-26</lastmod></sitemap><sitemap><loc>https://www.bidtender4u.com/sitemap-tender-consultancy.xml</loc><lastmod>2026-12-26</lastmod></sitemap></sitemapindex>
+<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://www.bidtender4u.com/sitemap-services.xml</loc>
+    <lastmod>2026-12-27</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.bidtender4u.com/sitemap-blog.xml</loc>
+    <lastmod>2026-12-27</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.bidtender4u.com/sitemap.xml</loc>
+    <lastmod>2026-12-27</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.bidtender4u.com/sitemap-locations.xml</loc>
+    <lastmod>2026-12-27</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.bidtender4u.com/sitemap-keywords.xml</loc>
+    <lastmod>2026-12-27</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.bidtender4u.com/sitemap-iso.xml</loc>
+    <lastmod>2026-12-27</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.bidtender4u.com/sitemap-gem-registration.xml</loc>
+    <lastmod>2026-12-27</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.bidtender4u.com/sitemap-gem-services.xml</loc>
+    <lastmod>2026-12-27</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.bidtender4u.com/sitemap-gem-oem-code.xml</loc>
+    <lastmod>2026-12-27</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.bidtender4u.com/sitemap-tender-consultancy.xml</loc>
+    <lastmod>2026-12-27</lastmod>
+  </sitemap>
+</sitemapindex>

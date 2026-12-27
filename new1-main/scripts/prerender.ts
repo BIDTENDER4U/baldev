@@ -35,6 +35,11 @@ if (ALL_ROUTES['/blog/fssai-licence-mandate-food-canteen-tenders']) {
 
 // Add state location hubs
 for (const s of STATES_DATA) {
+  // Skip malformed/empty entries so one bad directory record cannot abort the production build.
+  if (!s || !s.id || !s.name) {
+    console.warn('[prerender] Skipping invalid state directory entry:', s);
+    continue;
+  }
   const locPath = `/locations/${s.id}`;
   ALL_ROUTES[locPath] = {
     path: locPath,
@@ -63,6 +68,11 @@ for (const s of STATES_DATA) {
 
 // Add city location hubs
 for (const c of CITIES_DATA) {
+  // Skip malformed/empty entries while preserving every valid city record.
+  if (!c || !c.id || !c.name) {
+    console.warn('[prerender] Skipping invalid city directory entry:', c);
+    continue;
+  }
   const locPath = `/locations/${c.id}`;
   ALL_ROUTES[locPath] = {
     path: locPath,

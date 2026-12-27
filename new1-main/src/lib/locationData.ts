@@ -371,7 +371,7 @@ export const STATES_DATA: StateLocationItem[] = [
     overview: 'Maritime supplies, bridge infrastructure, beach cleaning services, solar energy, and municipal waste management contracts.',
     emdExemptionNote: 'Goa MSME policy exempts registered local units from earnest money deposit.',
     class3DscNote: 'Class-3 combo DSC token.',
-  },,
+  },
   {
     id: "assam", name: "Assam", code: "AS", region: "North East",
     portalName: 'GeM and applicable state / department e-procurement portals',
@@ -1874,7 +1874,7 @@ export const CITIES_DATA: CityLocationItem[] = [
       { q: 'Does BidTender4U provide tender bidding consultancy in Vyara?', a: 'Yes. BidTender4U provides remote tender document review, eligibility assessment, documentation guidance and online bid submission support for eligible GeM and other e-tenders. Service is delivered remotely from its Ahmedabad headquarters.' },
       { q: 'Does BidTender4U have a physical office in Vyara?', a: 'BidTender4U is headquartered in Ahmedabad, Gujarat and provides consultancy remotely across India. A local office in Vyara is not claimed.' }
     ]
-  },,
+  },
   {
     id: 'kota', name: 'Kota', state: 'Rajasthan', district: 'Kota', mainPincode: '324001', directoryCategory: 'Major City', region: 'North',
     activeTendersEstimate: 'Tender availability varies by department and procurement portal',
@@ -5098,7 +5098,7 @@ export const CITIES_DATA: CityLocationItem[] = [
     localSeoKeywords: ['Tender consultancy Shopian', 'eTender bidding support Shopian', 'GeM tender consultant Shopian', 'Remote tender documentation support Shopian'],
     supportHours: 'Mon - Sat: 9:30 AM - 7:30 PM',
     faqs: [{ q: 'Do you provide tender consultancy in Shopian?', a: 'Yes. BidTender4U provides remote tender consultancy from Ahmedabad for bidders in Shopian and across India. We do not claim a local office here.' }],
-  },,
+  },
   {
     id: 'shimla', name: "Shimla", state: 'Himachal Pradesh', district: "Shimla", mainPincode: '171001', directoryCategory: "Capital / Municipal Corp.",
     region: 'North', isHeadquarters: true,
@@ -5492,7 +5492,7 @@ export const CITIES_DATA: CityLocationItem[] = [
     localSeoKeywords: ['Tender consultancy Jhargram', 'Tender bidding support Jhargram West Bengal', 'GeM tender consultant Jhargram', 'West Bengal e-tender bid assistance Jhargram'],
     supportHours: 'Remote consultancy support across India; contact for availability.',
     faqs: [{ q: 'Does BidTender4U provide tender consultancy in Jhargram?', a: 'BidTender4U provides remote tender document review, eligibility assessment, documentation guidance and bid submission support for eligible tenders. Service is provided remotely; no local office is implied.' }]
-  },,
+  },
   {
     id: 'cuttack',
     name: 'Cuttack',
@@ -8355,7 +8355,7 @@ export const JHARKHAND_CITY_DIRECTORY = [
   { city: 'Seraikela', district: 'Seraikela Kharsawan', mainPincode: '833219', category: 'District HQ' },
   { city: 'Simdega', district: 'Simdega', mainPincode: '835223', category: 'District HQ' },
 ] as const;
-JHARKHAND_CITY_DIRECTORY.forEach((entry) => { const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && item.state === 'Jharkhand'); if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; } });
+JHARKHAND_CITY_DIRECTORY.forEach((entry) => { const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && item?.state === 'Jharkhand'); if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; } });
 
 // Chhattisgarh directory supplied by the user; PIN codes and categories are retained as supplied.
 export const CHHATTISGARH_CITY_DIRECTORY = [
@@ -8398,7 +8398,7 @@ export const CHHATTISGARH_CITY_DIRECTORY = [
   { city: 'Surajpur', district: 'Surajpur', mainPincode: '497229', category: 'District HQ' },
   { city: 'Baikunthpur (Korea)', district: 'Korea', mainPincode: '497335', category: 'District HQ' },
 ] as const;
-CHHATTISGARH_CITY_DIRECTORY.forEach((entry) => { const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && item.state === 'Chhattisgarh'); if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; } });
+CHHATTISGARH_CITY_DIRECTORY.forEach((entry) => { const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && item?.state === 'Chhattisgarh'); if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; } });
 export const HARYANA_CITY_DIRECTORY = [
   { city: 'Gurugram', district: 'Gurugram', mainPincode: '122001', category: 'Major City / Municipal Corp.' },
   { city: 'Faridabad', district: 'Faridabad', mainPincode: '121001', category: 'Major City / Municipal Corp.' },
@@ -8425,7 +8425,7 @@ export const HARYANA_CITY_DIRECTORY = [
   { city: 'Sirsa', district: 'Sirsa', mainPincode: '125055', category: 'District HQ' },
   { city: 'Chandigarh', district: 'Chandigarh', mainPincode: '160001', category: 'Capital (UT)' },
 ];
-HARYANA_CITY_DIRECTORY.forEach((entry) => { const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && (item.state === 'Haryana' || item.state === 'Chandigarh (UT)')); if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; } });
+HARYANA_CITY_DIRECTORY.forEach((entry) => { const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && (item?.state === 'Haryana' || item?.state === 'Chandigarh (UT)')); if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; } });
 
 
 // Gujarat city/district directory supplied by the user. Category labels are retained as supplied and are not an independent legal classification.
@@ -8505,12 +8505,12 @@ export const RAJASTHAN_CITY_DIRECTORY = [
 ] as const;
 
 RAJASTHAN_CITY_DIRECTORY.forEach((entry) => {
-  const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && item.state === 'Rajasthan');
+  const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && item?.state === 'Rajasthan');
   if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; }
 });
 
 GUJARAT_CITY_DIRECTORY.forEach((entry) => {
-  const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase());
+  const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase());
   if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; }
 });
 
@@ -8618,7 +8618,7 @@ export const BIHAR_CITY_DIRECTORY = [
 ] as const;
 
 BIHAR_CITY_DIRECTORY.forEach((entry) => {
-  const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && item.state === 'Bihar');
+  const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && item?.state === 'Bihar');
   if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; }
 });
 
@@ -8678,7 +8678,7 @@ export const JAMMU_KASHMIR_CITY_DIRECTORY = [
 [PUNJAB_CITY_DIRECTORY, JAMMU_KASHMIR_CITY_DIRECTORY].forEach((directory, index) => {
   const state = index === 0 ? 'Punjab' : 'Jammu & Kashmir';
   directory.forEach((entry) => {
-    const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && item.state === state);
+    const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && item?.state === state);
     if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; }
   });
 });
@@ -8702,7 +8702,7 @@ export const HIMACHAL_PRADESH_CITY_DIRECTORY = [
 ] as const;
 
 HIMACHAL_PRADESH_CITY_DIRECTORY.forEach((entry) => {
-  const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && item.state === 'Himachal Pradesh');
+  const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && item?.state === 'Himachal Pradesh');
   if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; }
 });
 
@@ -8738,7 +8738,7 @@ export const WEST_BENGAL_CITY_DIRECTORY = [
 ] as const;
 
 WEST_BENGAL_CITY_DIRECTORY.forEach((entry) => {
-  const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && item.state === 'West Bengal');
+  const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && item?.state === 'West Bengal');
   if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; }
 });
 
@@ -8779,7 +8779,7 @@ export const ODISHA_CITY_DIRECTORY = [
 ] as const;
 
 ODISHA_CITY_DIRECTORY.forEach((entry) => {
-  const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && item.state === 'Odisha');
+  const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && item?.state === 'Odisha');
   if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; }
 });
 
@@ -8800,7 +8800,7 @@ export const KARNATAKA_CITY_DIRECTORY = [
 ] as const;
 
 KARNATAKA_CITY_DIRECTORY.forEach((entry) => {
-  const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && item.state === 'Karnataka');
+  const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && item?.state === 'Karnataka');
   if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; }
 });
 
@@ -8822,7 +8822,7 @@ export const KERALA_CITY_DIRECTORY = [
 ] as const;
 
 KERALA_CITY_DIRECTORY.forEach((entry) => {
-  const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && item.state === 'Kerala');
+  const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && item?.state === 'Kerala');
   if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; }
 });
 
@@ -8844,7 +8844,7 @@ export const TAMIL_NADU_CITY_DIRECTORY = [
 ] as const;
 
 TAMIL_NADU_CITY_DIRECTORY.forEach((entry) => {
-  const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && item.state === 'Tamil Nadu');
+  const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && item?.state === 'Tamil Nadu');
   if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; }
 });
 
@@ -8866,7 +8866,7 @@ export const TELANGANA_CITY_DIRECTORY = [
 ] as const;
 
 TELANGANA_CITY_DIRECTORY.forEach((entry) => {
-  const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && item.state === 'Telangana');
+  const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && item?.state === 'Telangana');
   if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; }
 });
 
@@ -8888,7 +8888,7 @@ export const ANDHRA_PRADESH_CITY_DIRECTORY = [
 ] as const;
 
 ANDHRA_PRADESH_CITY_DIRECTORY.forEach((entry) => {
-  const city = CITIES_DATA.find((item) => item.name.toLowerCase() === entry.city.toLowerCase() && item.state === 'Andhra Pradesh');
+  const city = CITIES_DATA.find((item) => item?.name?.toLowerCase() === entry.city.toLowerCase() && item?.state === 'Andhra Pradesh');
   if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; }
 });
 
@@ -8931,6 +8931,6 @@ export const DELHI_UT_CITY_DIRECTORY = [
 ] as const;
 
 DELHI_UT_CITY_DIRECTORY.forEach((entry) => {
-  const city = CITIES_DATA.find((item) => item.name === entry.city && item.state === entry.state);
+  const city = CITIES_DATA.find((item) => item?.name === entry.city && item?.state === entry.state);
   if (city) { city.district = entry.district; city.mainPincode = entry.mainPincode; city.directoryCategory = entry.category; }
 });
