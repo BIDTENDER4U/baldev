@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://www.bidtender4u.com/sitemap.xml
