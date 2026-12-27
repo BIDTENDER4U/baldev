@@ -2,6 +2,8 @@ import { TenderInquiryFormData } from '../types/index';
 import { BUSINESS_INFO } from './constants';
 import { trackAnalyticsEvent } from './analytics';
 
+export const MAX_TENDER_DOCUMENT_SIZE_BYTES = 25 * 1024 * 1024;
+
 export async function readFileAsBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -15,17 +17,16 @@ export async function readFileAsBase64(file: File): Promise<string> {
   });
 }
 
-export async function submitTenderInquiry(data: TenderInquiryFormData): Promise<{ success: boolean; message: string; inquiryId?: string }> {
-  if (data.file && data.file.size > 15 * 1024 * 1024) {
-    return { success: false, message: 'Please upload a tender document smaller than 15 MB, or share the document through WhatsApp.' };
+export async function submitTenderInquiry(data: TenderInquiryFormData): Promise<{ success: boolean; message: string; inquiryId?: string; fileUrl?: string }> {
+  if (data.file && data.file.size > MAX_TENDER_DOCUMENT_SIZE_BYTES) {
+    return { success: false, message: 'Please upload a tender document no larger than 25 MB, or share the document through WhatsApp.' };
   }
   let fileData = '';
   let fileName = '';
 
   if (data.file && data.file.size > 0) {
     fileName = data.file.name;
-    // If file is below 15MB, encode as base64
-    if (data.file.size <= 15 * 1024 * 1024) {
+    if (data.file.size <= MAX_TENDER_DOCUMENT_SIZE_BYTES) {
       try {
         fileData = await readFileAsBase64(data.file);
       } catch (e) {
@@ -67,6 +68,7 @@ export async function submitTenderInquiry(data: TenderInquiryFormData): Promise<
       return {
         success: true,
         inquiryId: result.inquiryId,
+        fileUrl: result.record?.file_url,
         message: result.message || 'Your inquiry has been successfully registered in our tender tracking database!',
       };
     }

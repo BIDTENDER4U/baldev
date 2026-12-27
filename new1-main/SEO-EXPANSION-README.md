@@ -109,3 +109,18 @@ Added user-supplied Delhi zones, Chandigarh sectors, Ladakh, Puducherry, Andaman
 - Added a customer feedback/review submission form that opens a prefilled WhatsApp message for the visitor to review and send.
 - Added the existing tender inquiry form directly below the homepage review section so visitors can submit their requirement without navigating away.
 - No live deployment performed. Full Vite build requires project dependencies (`npm install --legacy-peer-deps`).
+
+
+## Scalable SEO landing pages (27 Dec 2026)
+- Added ten city/service landing-page combinations for every valid city in `src/lib/locationData.ts`, using the recorded city, state, portal, authorities and sectors.
+- Added 600 national consultancy topic pages across tender bidding, GeM, MSME/Udyam, ISO standards, bid documentation, eligibility, EMD, DSC, vendor registration and related support.
+- Added a topic directory and 30 category directories; directories link to a bounded set of topic pages rather than loading the whole catalogue on the homepage.
+- Generated pages include visible page copy, a single H1, unique title/description/canonical, Open Graph metadata, breadcrumbs, visible FAQs with FAQ schema, service schema and related internal links.
+- Latest build generated 6,100 city-service URLs, 600 national keyword URLs and 31 directory/support URLs; 7,819 static routes were prerendered.
+- The active `sitemap-index.xml` references `sitemap.xml` (7,816 unique URLs; 0 duplicates). All generated landing pages are included, and the validator found 0 missing landing pages, 0 metadata failures and 0 broken internal links.
+- The current location dataset contains 610 valid city records (not 614). No cities were invented. `npm run validate:seo` reports this minimum-count discrepancy so it can be corrected from authoritative records.
+- `npm run lint` and `npm run build` pass. `npm run validate:seo` reports only the 614-city minimum discrepancy.
+- Prerendering writes crawlable HTML and a consolidated sitemap, chunked at 50,000 URLs per file. `sitemap-index.xml` references the active sitemap files; `robots.txt` continues to identify the production-domain index.
+- The broad SPA fallback was removed so ungenerated URLs can return the Vercel 404 response; `public/404.html` provides a noindex not-found page.
+- Run `npm run lint`, `npm run build`, and `npm run validate:seo` before deployment. The validation command intentionally exits non-zero until the source dataset reaches the requested 614 valid cities.
+- These changes are local only; no GitHub push or deployment was performed.

@@ -27,6 +27,7 @@ import {
 } from '../lib/locationData';
 import { CityLocationItem, StateLocationItem } from '../types';
 import { BUSINESS_INFO, getWhatsAppUrl } from '../lib/constants';
+import { CITY_SERVICES, getCityServiceLandingPath } from '../lib/seoLandingPages';
 
 interface LocationLandingHubProps {
   onOpenInquiry: (category?: string, service?: string, city?: string) => void;
@@ -85,6 +86,12 @@ export const LocationLandingHub: React.FC<LocationLandingHubProps> = ({
     return STATES_DATA.find((s) => s.id === selectedStateId) || STATES_DATA[0];
   }, [selectedStateId]);
 
+  const pageHeading = tabMode === 'states'
+    ? { prefix: 'Government Tender Consultancy in', location: currentState.name }
+    : tabMode === 'cities' && CITIES_DATA.some((city) => city.id === selectedCityId)
+      ? { prefix: 'Government Tender Consultancy in', location: `${currentCity.name}, ${currentCity.state}` }
+      : { prefix: 'Government Tender Consultancy Across', location: 'All India' };
+
   // Filtered Cities list based on search and region
   const filteredCities = useMemo(() => {
     return CITIES_DATA.filter((city) => {
@@ -115,7 +122,7 @@ export const LocationLandingHub: React.FC<LocationLandingHubProps> = ({
 
   // Direct WhatsApp URLs
   const cityWhatsAppUrl = getWhatsAppUrl(
-    `Hello Bid Tender 4 U, I am looking for tender consultancy and bidding support in ${currentCity.name}, ${currentCity.state}. Please assist me with live tenders.`
+    `Hello Bid Tender 4 U, I am looking for tender consultancy and bidding support in ${currentCity.name}, ${currentCity.state}. Please guide me with tender bidding support.`
   );
 
   const stateWhatsAppUrl = getWhatsAppUrl(
@@ -132,7 +139,7 @@ export const LocationLandingHub: React.FC<LocationLandingHubProps> = ({
             <span>Pan-India Local Contractor Tender Desk</span>
           </div>
           <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-slate-900 tracking-tight">
-            Government Tender Consultancy Across <span className="text-amber-800">All India</span>
+            {pageHeading.prefix} <span className="text-amber-800">{pageHeading.location}</span>
           </h1>
           <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed font-medium">
             Targeted bidding advisory, Class-3 DSC issuance, and ISO certification tailored to local municipal corporations, state portals, and central ministries across 50+ key industrial cities.
@@ -280,6 +287,22 @@ export const LocationLandingHub: React.FC<LocationLandingHubProps> = ({
                       {currentCity.portal}
                     </span>
                   </div>
+
+                  <nav aria-label={`Consultancy services in ${currentCity.name}`} className="pt-2">
+                    <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Consultancy services in {currentCity.name}</h3>
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {CITY_SERVICES.map((service) => {
+                        const path = getCityServiceLandingPath(currentCity.id, service.slug);
+                        return path ? (
+                          <li key={service.slug}>
+                            <a href={path} className="inline-flex rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-amber-500 hover:text-amber-800">
+                              {service.shortName}
+                            </a>
+                          </li>
+                        ) : null;
+                      })}
+                    </ul>
+                  </nav>
 
                   {currentCity.addressSnippet && (
                     <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">

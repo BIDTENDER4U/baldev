@@ -1,4 +1,4 @@
-export type FormType = 'tender' | 'enquiry';
+export type FormType = 'tender' | 'enquiry' | 'free_tender_summary';
 
 export interface TenderInquiryFormData {
   form_type: FormType;

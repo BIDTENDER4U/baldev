@@ -10,6 +10,7 @@ import {
 import { BLOG_ARTICLES } from './blogArticlesData';
 import { STATES_DATA, CITIES_DATA } from './locationData';
 import { BlogPostItem } from '../types/index';
+import { getSeoLandingPage } from './seoLandingPages';
 
 /**
  * Normalizes input page ID or path into a canonical RouteMetadata object,
@@ -20,6 +21,12 @@ export function resolvePageMetadata(
   blogSlug?: string,
   articleParam?: BlogPostItem | null
 ): RouteMetadata {
+  const normalizedPath = pageIdOrPath?.startsWith('/')
+    ? pageIdOrPath.replace(/\/+$/, '').toLowerCase()
+    : `/${(pageIdOrPath || '').replace(/^\/+|\/+$/g, '').toLowerCase()}`;
+  const seoLanding = getSeoLandingPage(normalizedPath);
+  if (seoLanding) return seoLanding;
+
   // 1. If an active blog article is directly passed or identified
   let article: BlogPostItem | undefined = articleParam || undefined;
 
@@ -280,7 +287,7 @@ function updateJsonLd(routeData: RouteMetadata, article?: BlogPostItem | null): 
       inLanguage: 'en-IN',
     });
   } else if (routeData.pageType === 'service') {
-    scriptEl.textContent = JSON.stringify({
+    const serviceSchema = {
       '@context': 'https://schema.org',
       '@type': 'Service',
       name: routeData.h1,
@@ -303,7 +310,22 @@ function updateJsonLd(routeData: RouteMetadata, article?: BlogPostItem | null): 
         '@type': 'Country',
         name: 'India',
       },
-    });
+    };
+    const breadcrumbSchema = routeData.breadcrumbItems
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: routeData.breadcrumbItems.map((item, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: item.name,
+            item: `${CANONICAL_BASE}${item.path}`,
+          })),
+        }
+      : undefined;
+    scriptEl.textContent = JSON.stringify(breadcrumbSchema
+      ? { '@context': 'https://schema.org', '@graph': [serviceSchema, breadcrumbSchema] }
+      : serviceSchema);
   } else {
     scriptEl.textContent = JSON.stringify({
       '@context': 'https://schema.org',

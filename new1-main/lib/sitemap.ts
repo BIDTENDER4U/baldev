@@ -436,7 +436,7 @@ export function crawlAllAppRoutes(options: SitemapGenerateOptions = {}): Sitemap
 
   // 5. Dynamically inject all tender service keywords listed in the navigation
   if (options.includeKeywords === true || options.includeServices === true) {
-    injectNavigationTenderServiceKeywords(entries, baseUrl, lastmod);
+    addEntries(injectNavigationTenderServiceKeywords([], baseUrl, lastmod));
   }
 
   // 4. Discover any dynamically registered routes from ROUTES_SEO that are indexable
@@ -553,51 +553,19 @@ export function generateNavigationKeywordsSitemapXml(baseUrl: string = DEFAULT_B
 /**
  * Generates parent Sitemap Index XML file referencing modular sub-sitemaps.
  */
-export function generateSitemapIndexXml(baseUrl: string = DEFAULT_BASE_URL, lastmod?: string): string {
+export function generateSitemapIndexXml(
+  baseUrl: string = DEFAULT_BASE_URL,
+  lastmod?: string,
+  sitemapPaths: string[] = ['/sitemap.xml']
+): string {
   const dateStr = lastmod || getDefaultLastmod();
-
+  const sitemapNodes = sitemapPaths.map((sitemapPath) => `  <sitemap>
+    <loc>${buildAbsoluteUrl(sitemapPath, baseUrl)}</loc>
+    <lastmod>${dateStr}</lastmod>
+  </sitemap>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <sitemap>
-    <loc>${baseUrl}/sitemap-services.xml</loc>
-    <lastmod>${dateStr}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${baseUrl}/sitemap-blog.xml</loc>
-    <lastmod>${dateStr}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${baseUrl}/sitemap.xml</loc>
-    <lastmod>${dateStr}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${baseUrl}/sitemap-locations.xml</loc>
-    <lastmod>${dateStr}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${baseUrl}/sitemap-keywords.xml</loc>
-    <lastmod>${dateStr}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${baseUrl}/sitemap-iso.xml</loc>
-    <lastmod>${dateStr}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${baseUrl}/sitemap-gem-registration.xml</loc>
-    <lastmod>${dateStr}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${baseUrl}/sitemap-gem-services.xml</loc>
-    <lastmod>${dateStr}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${baseUrl}/sitemap-gem-oem-code.xml</loc>
-    <lastmod>${dateStr}</lastmod>
-  </sitemap>
-  <sitemap>
-    <loc>${baseUrl}/sitemap-tender-consultancy.xml</loc>
-    <lastmod>${dateStr}</lastmod>
-  </sitemap>
+${sitemapNodes}
 </sitemapindex>
 `;
 }
